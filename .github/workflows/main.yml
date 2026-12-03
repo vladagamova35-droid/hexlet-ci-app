@@ -47,7 +47,6 @@ jobs:
       - name: Setup and test
         run: |
           mise run setup
-          exit 1
           mise run test
 
   verify:
