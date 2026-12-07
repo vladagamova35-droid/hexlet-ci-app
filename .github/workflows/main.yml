@@ -71,8 +71,9 @@ jobs:
       - name: Setup environment
         run: mise run setup
 
-      - name: Run lint and test in parallel
+      - name: Run background tests and lint
         run: |
-          mise run lint &
           mise run test &
-          wait
+          TESTS_PID=$!
+          mise run lint
+          wait $TESTS_PID
