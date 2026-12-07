@@ -124,5 +124,3 @@ jobs:
              [ "${{ needs.server-demo.result }}" != "success" ]; then
             exit 1
           fi
-
-          ffppp
