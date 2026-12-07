@@ -56,3 +56,23 @@ jobs:
     steps:
       - name: Print summary
         run: echo "All checks passed"
+
+  parallel-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5.2.9
+
+      - name: Setup environment
+        run: mise run setup
+
+      - name: Run lint and test in parallel
+        run: |
+          mise run lint &
+          mise run test &
+          wait
