@@ -16,10 +16,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v4
 
       - name: Setup mise
-        uses: jdx/mise-action@v2.4.4
+        uses: jdx/mise-action@v2
 
       - name: Install dependencies
         run: mise run setup
@@ -41,13 +41,13 @@ jobs:
             label: Ubuntu 26.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4.4.0
+        uses: actions/checkout@v4
 
       - name: Setup mise
-        uses: jdx/mise-action@v2.4.4
+        uses: jdx/mise-action@v2
 
       - name: Cache pnpm store
-        uses: actions/cache@v4.3.0
+        uses: actions/cache@v4
         with:
           path: ~/.local/share/pnpm/store
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -62,7 +62,7 @@ jobs:
 
       - name: Upload test report
         if: always()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v4
         with:
           name: test-report-${{ matrix.os }}
           path: reports/test-results.xml
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download test reports
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@v4
         with:
           pattern: test-report-*
           path: received-report
@@ -85,14 +85,16 @@ jobs:
           test -s received-report/test-report-ubuntu-26.04/test-results.xml
 
   verify:
-    name: CI result
-    needs: [lint, test]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check CI results
-        run: |
-          if [ "${{ needs.lint.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ]; then
-            echo "CI failed: lint=${{ needs.lint.result }}, test=${{ needs.test.result }}"
-            exit 1
-          fi
+  name: CI result
+  needs: [lint, test]
+  if: ${{ always() }}
+  runs-on: ubuntu-26.04
+  timeout-minutes: 2
+  steps:
+    - name: Require all checks to succeed
+      env:
+        LINT_RESULT: ${{ needs.lint.result }}
+        TEST_RESULT: ${{ needs.test.result }}
+      run: |
+        test "$LINT_RESULT" = success
+        test "$TEST_RESULT" = success
