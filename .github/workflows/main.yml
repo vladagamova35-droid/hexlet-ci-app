@@ -84,7 +84,7 @@ jobs:
           test -s received-report/test-report-ubuntu-24.04/test-results.xml
           test -s received-report/test-report-ubuntu-26.04/test-results.xml
 
-  verify:
+verify:
   name: CI result
   needs: [lint, test]
   if: ${{ always() }}
