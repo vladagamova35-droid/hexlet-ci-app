@@ -84,17 +84,17 @@ jobs:
           test -s received-report/test-report-ubuntu-24.04/test-results.xml
           test -s received-report/test-report-ubuntu-26.04/test-results.xml
 
-verify:
-  name: CI result
-  needs: [lint, test]
-  if: ${{ always() }}
-  runs-on: ubuntu-26.04
-  timeout-minutes: 2
-  steps:
-    - name: Require all checks to succeed
-      env:
-        LINT_RESULT: ${{ needs.lint.result }}
-        TEST_RESULT: ${{ needs.test.result }}
-      run: |
-        test "$LINT_RESULT" = success
-        test "$TEST_RESULT" = success
+  verify:
+    name: CI result
+    needs: [lint, test]
+    if: ${{ always() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Require all checks to succeed
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          test "$LINT_RESULT" = success
+          test "$TEST_RESULT" = success
